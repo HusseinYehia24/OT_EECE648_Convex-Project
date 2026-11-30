@@ -1,0 +1,103 @@
+folder,query_name,lebanon_train,lebanon_test,inat_taxon_id,inat_name,inat_obs,gbif_key,plantnet_obs,plantnet_in_lebanon
+Acantholimon libanoticum,Acantholimon libanoticum,141,52,541937,Acantholimon libanoticum,97,4089266,6,3
+Acer tauricolum,Acer tauricola,371,101,,,0,8091592,0,0
+Achillea falcata,Achillea falcata,73,19,554697,Achillea falcata,105,3120254,0,0
+Achillea kotschyi,Achillea kotschyi,72,42,521406,Achillea kotschyi,0,3120218,0,0
+Alcea setosa,Alcea setosa,229,57,492061,Alcea setosa,370,5617456,65,0
+Allium affine,Allium affine,76,19,1101628,Allium affine,9,2856985,0,0
+Allium ampeloprasum,Allium ampeloprasum,52,23,122912,Allium ampeloprasum,1896,2856037,222,0
+Allium rotundum,Allium rotundum,50,11,122911,Allium rotundum,4717,2855963,50,0
+Alnus orientalis,Alnus orientalis,216,68,437261,Alnus orientalis,38,2876552,1,0
+Alyssum mouradicum,Alyssum mouradicum,143,45,1680553,Alyssum mouradicum,0,3045110,0,0
+Anacamptis pyramidalis,Anacamptis pyramidalis,20,6,83085,Anacamptis pyramidalis,47169,2808330,6196,3
+Anchusa azurea,Anchusa azurea,111,47,75429,Anchusa azurea,4480,5341198,926,0
+Anthemis cretica,Anthemis cretica,182,46,551558,Anthemis cretica,155,7839493,2,0
+Astragalus emarginatus,Astragalus emarginatus,149,42,713208,Astragalus emarginatus,70,5343867,0,0
+Berberis lebanotica,Berberis lebanotica,109,36,,,0,7684385,9,0
+Blackstonia perfoliata,Blackstonia perfoliata,130,34,245746,Blackstonia perfoliata,5906,6366886,1029,0
+Bupleurum linearifolium irregulare,Bupleurum linearifolium,262,68,,,0,6027110,0,0
+Carthamus tenuis,Carthamus tenuis,179,61,492792,Carthamus tenuis,240,3138255,0,0
+Centaurea iberica,Centaurea iberica,413,115,76212,Centaurea iberica,881,3129000,6,3
+Centaurium pulchellum,Centaurium pulchellum,115,45,76217,Centaurium pulchellum,3927,7439391,106,1
+Centranthus longiflorus,Centranthus longiflorus,532,132,487014,Centranthus longiflorus,219,7298972,1,0
+Cephalaria cedrorum,Cephalaria cedrorum,81,28,777491,Cephalaria cedrorum,0,4103132,0,0
+Chenopodium urbicum,Chenopodium urbicum,209,70,896906,Oxybasis urbica,311,9631834,0,0
+Cicerbita mulgedioides,Cicerbita mulgedioides,97,31,,,0,3140364,0,0
+Cirsium phyllocephalum,Cirsium phyllocephalum,192,85,492807,Cirsium phyllocephalum,106,12174549,0,0
+Cistus creticus,Cistus creticus,117,28,64318,Cistus creticus,10581,6438085,958,4
+Conzya (Erigeron) canadense,Erigeron canadensis,116,49,76907,Erigeron canadensis,86402,3146791,894,0
+Crataegus azarolus,Crataegus azarolus,599,193,191019,Crataegus azarolus,729,3013739,1792,1
+Crepis hierosolymitana,Crepis hierosolymitana,245,66,541813,Crepis hierosolymitana,22,5403576,0,0
+Crepis reuteriana,Crepis reuteriana,132,56,514871,Crepis reuteriana,10,5403696,0,0
+Cupressus sempervirens,Cupressus sempervirens,606,147,64261,Cupressus sempervirens,2326,2684030,1301,2
+Dianthus libanotis,Dianthus libanotis,152,52,546649,Dianthus libanotis,137,3811162,0,0
+Echinops gaillardotii,Echinops gaillardotii,181,71,550280,Echinops gaillardotii,26,5392857,0,0
+Epilobium hirsutum,Epilobium hirsutum,144,49,84517,Epilobium hirsutum,50110,3189172,3607,1
+Ferulago frigida,Ferulago frigida,172,51,,,0,3635166,0,0
+Galium incanum,Galium incanum,157,39,546651,Galium incanum,80,2913101,0,0
+Galium pestalozzae,Galium pestalozzae,69,25,1511318,Galium pestalozzae,0,2914721,0,0
+Gladiolus segetum,Gladiolus segetum,26,16,71162,Gladiolus italicus,4108,2749791,486,1
+Glaucium leiocarpum,Glaucium leiocarpum,262,73,522992,Glaucium leiocarpum,289,2888419,1926,0
+Helichrysum pallasii,Helichrysum pallasii,133,36,1111447,Helichrysum pallasii,0,3131173,0,0
+Himantoglossum caprinum,Himantoglossum caprinum,36,16,492870,Himantoglossum caprinum,508,5324947,1,0
+Hypericum hircinum,Hypericum hircinum,228,60,335678,Hypericum hircinum,341,6436603,270,1
+Hypericum libanoticum,Hypericum libanoticum,561,146,733427,Hypericum libanoticum,83,3710815,0,0
+Hypericum triquetrifolium,Hypericum triquetrifolium,89,41,492875,Hypericum triquetrifolium,717,3715163,47,0
+Inula viscosa,Dittrichia viscosa,460,106,82646,Dittrichia viscosa,17346,3101184,2150,0
+Iris sofarana,Iris sofarana,112,47,325861,Iris susiana,1,5298150,0,0
+Ixiolirion tataricum,Ixiolirion tataricum,75,20,460633,Ixiolirion tataricum,1288,2781176,9,0
+Juncus inflexus,Juncus inflexus,138,60,164269,Juncus inflexus,4371,2701841,295,0
+Juncus punctorius,Juncus punctorius,134,57,436610,Juncus punctorius,14,2701133,0,0
+Juniperus excelsa,Juniperus excelsa,223,50,135920,Juniperus excelsa,2227,2684626,0,0
+Juniperus oxycedrus,Juniperus oxycedrus,402,105,133994,Juniperus oxycedrus,8356,2684451,2992,0
+Lapsana communis L,Lapsana communis,86,24,55981,Lapsana communis,54129,3134857,4413,0
+Lavandula × intermedia,Lavandula intermedia,183,78,469711,Lavandula × intermedia,0,12021612,7,0
+Legousia pentagonia,Legousia pentagonia,289,86,513502,Legousia pentagonia,139,3158779,13,0
+Lepidium latifolium,Lepidium latifolium,186,63,60153,Lepidium latifolium,9780,5376692,172,0
+Linum pubescens,Linum pubescens,68,19,487242,Linum pubescens,714,7731054,4,1
+Lonicera nummulariifolia,Lonicera nummulariifolia,117,47,777754,Lonicera nummulariifolia,97,7272754,0,0
+Lythrum junceum,Lythrum junceum,103,28,82891,Lythrum junceum,1658,3988701,64,0
+Medicago sativa,Medicago sativa,575,149,57057,Medicago sativa,46496,9151957,3329,0
+Melia azedarach,Melia azedarach,195,93,53720,Melia azedarach,42875,5914287,893,5
+Mentha sylvestris,Mentha longifolia,163,44,77992,Mentha longifolia,10267,7510173,1654,0
+Nepeta cilicica,Nepeta cilicica,63,28,1181895,Nepeta cilicica,119,5610669,0,1
+Nepeta italica,Nepeta italica,130,50,778595,Nepeta italica,82,7309187,2,0
+Ononis natrix,Ononis natrix,71,20,57504,Ononis natrix,1610,2977234,781,1
+Ononis phyllocephala,Ononis phyllocephala,179,72,,,0,3969935,0,0
+Orchis anatolica,Orchis anatolica,46,22,447462,Orchis anatolica,1133,2849412,8,0
+Osyris alba,Osyris alba,289,81,335872,Osyris alba,6083,3789029,1393,0
+Papaver umbonatum,Papaver umbonatum,82,29,69661,Papaver umbonatum,470,3601610,3,0
+Peltaria angustifolia,Peltaria angustifolia,252,84,543348,Peltaria angustifolia,182,3052626,0,0
+Phlomis chrysophylla,Phlomis chrysophylla,241,69,492962,Phlomis chrysophylla,46,3888314,0,0
+Picris echioides,Helminthotheca echioides,132,29,61906,Helminthotheca echioides,34480,3141855,1840,1
+Pinus brutia,Pinus brutia,132,36,135778,Pinus brutia,2013,5285710,9,0
+Pistacia palaestina,Pistacia palaestina,180,45,,,0,3190580,2572,3
+Prunus ursina,Prunus ursina,508,189,501531,Prunus ursina,76,3021183,0,0
+Ptilostemon diacantha diacantha,Ptilostemon diacantha,188,60,906811,Ptilostemon diacanthus,21,4213548,0,0
+Pyracantha coccinea,Pyracantha coccinea,239,60,57254,Pyracantha coccinea,4314,2988188,2959,0
+Quercus brantii,Quercus brantii,535,240,483246,Quercus brantii,167,2879712,5,0
+Quercus calliprinos,Quercus calliprinos,112,49,,,0,2879175,2899,0
+Quercus infectoria,Quercus infectoria,354,81,342933,Quercus infectoria,482,2881010,0,0
+Ranunculus asiaticus,Ranunculus asiaticus,70,33,346778,Ranunculus asiaticus,1268,7721054,13,0
+Rhamnus catharticus,Rhamnus cathartica,232,52,54811,Rhamnus cathartica,74214,3039491,1810,0
+Rhus coriaria,Rhus coriaria,228,53,122987,Rhus coriaria,2029,3190563,540,0
+Robinia pseudo-acacia,Robinia pseudoacacia,125,40,56088,Robinia pseudoacacia,87582,5352251,3281,0
+Rosa canina,Rosa canina,370,97,55884,Rosa canina,13488,3002461,4717,1
+Rosularia libanotica,Rosularia libanotica,90,34,493802,Rosularia libanotica,202,7334100,2,0
+Rubia aucheri,Rubia aucheri,293,75,,,0,2892184,2008,0
+Rubus hedycarpus,Rubus hedycarpus,433,114,,,0,2988638,13152,0
+Rubus tomentosus,Rubus tomentosus,71,24,125489,Rubus occidentalis,40196,2988638,13152,0
+Salix alba,Salix alba,220,54,54841,Salix alba,7175,,0,0
+Salvia hierosolymitana,Salvia hierosolymitana,225,66,489788,Salvia hierosolymitana,417,6412055,0,0
+Salvia microstegia,Salvia microstegia,148,60,550465,Salvia microstegia,144,3895821,0,0
+Salvia multicaulis,Salvia multicaulis,90,39,493013,Salvia multicaulis,219,3895293,0,0
+Sambucus ebulus L,Sambucus ebulus,135,52,59979,Sambucus ebulus,14771,2888722,2159,0
+Sedum tenuifolium,Sedum tenuifolium,29,8,,,0,7395402,0,0
+Sideritis libanotica,Sideritis libanotica,107,32,554290,Sideritis libanotica,68,7307623,0,0
+Silene damascena,Silene damascena,48,14,546787,Silene damascena,96,5584139,0,0
+Sonchus asper,Sonchus asper,61,27,53269,Sonchus asper,42322,3105782,3220,0
+Tamarix smyrnensis,Tamarix smyrnensis,228,57,493107,Tamarix smyrnensis,4,3613027,0,0
+Teucrium polium,Teucrium polium,115,46,465124,Teucrium polium,2715,3887764,656,0
+Trifolium angustifolium,Trifolium angustifolium,99,33,69939,Trifolium angustifolium,11926,5359395,438,0
+Trifolium stellatum,Trifolium stellatum,34,17,59417,Trifolium stellatum,6275,5359037,410,0
+Vicia tenuifolia,Vicia tenuifolia,135,43,138458,Vicia tenuifolia,4319,2975188,1078,2

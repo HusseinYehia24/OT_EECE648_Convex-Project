@@ -1,0 +1,105 @@
+"""Turn every image into a feature vector, as the paper does with DeCAF (Section 6.2.1).
+
+Models (not fine-tuned), chosen by the first argument:
+  * resnet50 (default): torchvision ResNet-50 pretrained on ImageNet, final layer removed;
+    2048-d global-average-pool output, the modern equivalent of the paper's DeCAF features.
+  * dinov2_s: DINOv2 ViT-S/14 (self-supervised, timm "vit_small_patch14_dinov2.lvd142m"),
+    run at 224 x 224; 384-d class-token output.
+
+Inputs
+  * web images in ../flora_data/web/<source>/<species>/ (from download_web.py)
+  * Lebanon images read directly from the professor's zip (train and test splits),
+    for the selected species only
+Output: ../flora_data/features/resnet50.npz with
+  X (n x 2048, float32), domain, split, species, path
+"""
+import csv
+import io
+import sys
+import time
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import torch
+from PIL import Image
+from torchvision import models
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+ZIP = ROOT / "wetransfer_data_dany_2026-11-20_1347.zip"
+WEB = ROOT / "flora_data" / "web"
+MODEL = sys.argv[1] if len(sys.argv) > 1 else "resnet50"  # "resnet50" or "dinov2_s"
+OUT = ROOT / "flora_data" / "features" / f"{MODEL}.npz"
+BATCH = 64
+
+
+def image_list(species):
+    items, seen = [], set()  # (domain, split, species, file, loader)
+    for row in csv.DictReader(open(WEB / "metadata.csv", encoding="utf-8")):
+        if row["species"] in species and row["file"] not in seen:  # a photo can appear twice
+            seen.add(row["file"])
+            path = WEB / row["file"]
+            items.append((row["source"], "all", row["species"], row["file"], lambda p=path: p.read_bytes()))
+    archive = zipfile.ZipFile(ZIP)
+    for name in archive.namelist():
+        parts = name.split("/")
+        if len(parts) == 3 and parts[2] and parts[1] in species:
+            split = "train" if parts[0].startswith("train") else "test"
+            items.append(("lebanon", split, parts[1], name, lambda n=name: archive.read(n)))
+    return items
+
+
+def load_model(name):
+    if name == "resnet50":  # ImageNet CNN, 2048-d pooled features (DeCAF-like)
+        weights = models.ResNet50_Weights.IMAGENET1K_V2
+        net = models.resnet50(weights=weights)
+        net.fc = torch.nn.Identity()
+        preprocess = weights.transforms()  # resize 232, center crop 224, ImageNet normalization
+    elif name == "dinov2_s":  # self-supervised ViT-S/14, 384-d class-token features
+        import timm
+        net = timm.create_model("vit_small_patch14_dinov2.lvd142m", pretrained=True,
+                                num_classes=0, img_size=224)
+        cfg = timm.data.resolve_data_config({}, model=net)
+        cfg["input_size"] = (3, 224, 224)  # the pretrained default is 518; 224 matches ResNet-50 and is faster
+        preprocess = timm.data.create_transform(**cfg)
+    else:
+        raise ValueError(name)
+    return net.eval(), preprocess
+
+
+def main():
+    species = {row["folder"] for row in csv.DictReader(open(HERE / "species_selected.csv", encoding="utf-8"))}
+    items = image_list(species)
+    print(len(items), "images", flush=True)
+
+    net, preprocess = load_model(MODEL)
+    torch.set_num_threads(16)
+
+    feats, keep = [], []
+    start = time.perf_counter()
+    for i in range(0, len(items), BATCH):
+        batch, ok = [], []
+        for item in items[i:i + BATCH]:
+            try:
+                img = Image.open(io.BytesIO(item[4]())).convert("RGB")
+            except Exception:  # unreadable file: skip it
+                continue
+            batch.append(preprocess(img))
+            ok.append(item[:4])
+        with torch.inference_mode():
+            feats.append(net(torch.stack(batch)).numpy().astype(np.float32))
+        keep += ok
+        if (i // BATCH) % 20 == 0:
+            done = i + len(batch)
+            print(f"{done}/{len(items)}  {done / (time.perf_counter() - start):.1f} img/s", flush=True)
+
+    X = np.concatenate(feats)
+    domain, split, sp, files = map(np.array, zip(*keep))
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(OUT, X=X, domain=domain, split=split, species=sp, path=files)  # "file" is reserved by numpy
+    print("saved", OUT, X.shape, f"{(time.perf_counter() - start) / 60:.1f} min")
+
+
+if __name__ == "__main__":
+    main()

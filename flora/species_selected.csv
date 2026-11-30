@@ -1,0 +1,21 @@
+folder,query_name,lebanon_train,lebanon_test,inat_taxon_id,inat_name,inat_obs,gbif_key,plantnet_obs,plantnet_in_lebanon
+Anchusa azurea,Anchusa azurea,111,47,75429,Anchusa azurea,4480,5341198,926,0
+Conzya (Erigeron) canadense,Erigeron canadensis,116,49,76907,Erigeron canadensis,86402,3146791,894,0
+Crataegus azarolus,Crataegus azarolus,599,193,191019,Crataegus azarolus,729,3013739,1792,1
+Cupressus sempervirens,Cupressus sempervirens,606,147,64261,Cupressus sempervirens,2326,2684030,1301,2
+Epilobium hirsutum,Epilobium hirsutum,144,49,84517,Epilobium hirsutum,50110,3189172,3607,1
+Inula viscosa,Dittrichia viscosa,460,106,82646,Dittrichia viscosa,17346,3101184,2150,0
+Juncus inflexus,Juncus inflexus,138,60,164269,Juncus inflexus,4371,2701841,295,0
+Juniperus oxycedrus,Juniperus oxycedrus,402,105,133994,Juniperus oxycedrus,8356,2684451,2992,0
+Medicago sativa,Medicago sativa,575,149,57057,Medicago sativa,46496,9151957,3329,0
+Melia azedarach,Melia azedarach,195,93,53720,Melia azedarach,42875,5914287,893,5
+Mentha sylvestris,Mentha longifolia,163,44,77992,Mentha longifolia,10267,7510173,1654,0
+Osyris alba,Osyris alba,289,81,335872,Osyris alba,6083,3789029,1393,0
+Pyracantha coccinea,Pyracantha coccinea,239,60,57254,Pyracantha coccinea,4314,2988188,2959,0
+Rhamnus catharticus,Rhamnus cathartica,232,52,54811,Rhamnus cathartica,74214,3039491,1810,0
+Rhus coriaria,Rhus coriaria,228,53,122987,Rhus coriaria,2029,3190563,540,0
+Robinia pseudo-acacia,Robinia pseudoacacia,125,40,56088,Robinia pseudoacacia,87582,5352251,3281,0
+Rosa canina,Rosa canina,370,97,55884,Rosa canina,13488,3002461,4717,1
+Sambucus ebulus L,Sambucus ebulus,135,52,59979,Sambucus ebulus,14771,2888722,2159,0
+Teucrium polium,Teucrium polium,115,46,465124,Teucrium polium,2715,3887764,656,0
+Vicia tenuifolia,Vicia tenuifolia,135,43,138458,Vicia tenuifolia,4319,2975188,1078,2
