@@ -112,7 +112,8 @@ def job(features, labeled, seed, todo):
             except Exception as err:  # numerical failure at an extreme setting
                 print(f"seed {seed} {method} lam={lam} eta={eta} failed: {err}", flush=True)
                 continue
-            if not np.all(np.isfinite(Xm)):
+            if not np.all(np.isfinite(Xm)):  # e.g. underflow in the inner Sinkhorn of GCG
+                print(f"seed {seed} {method} lam={lam} eta={eta} gave a non-finite plan; skipped", flush=True)
                 continue
             mass = max(np.abs(G.sum(1) - 1 / G.shape[0]).max(), np.abs(G.sum(0) - 1 / G.shape[1]).max())
             Gu = G[:, :n_unl]
