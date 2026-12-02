@@ -16,11 +16,11 @@ from PIL import Image
 from sklearn.decomposition import PCA
 from sklearn.manifold import TSNE
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]  # the flora/ folder (this script is in flora/scripts/)
 ROOT = HERE.parents[1]
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "resnet50"  # or "dinov2_s"
 FEATURES = ROOT / "flora_data" / "features" / f"{MODEL}.npz"
-SUFFIX = "" if MODEL == "resnet50" else f"_{MODEL}"
+SUFFIX = "" if MODEL == "resnet50" else f"_{MODEL}"  # e.g. pca_dinov2_s.png for DINOv2
 LABEL = {"resnet50": "ResNet-50 (2048-d)", "dinov2_s": "DINOv2-S (384-d)"}[MODEL]
 WEB = ROOT / "flora_data" / "web"
 ZIP = ROOT / "wetransfer_data_dany_2026-11-20_1347.zip"
@@ -29,12 +29,14 @@ DOMAIN_COLORS = {"inaturalist": "#2563eb", "plantnet": "#16a34a", "lebanon": "#d
 
 
 def load():
+    """Load the feature file as a dict of arrays, with every vector L2-normalized."""
     d = dict(np.load(FEATURES))
     d["X"] = d["X"] / np.linalg.norm(d["X"], axis=1, keepdims=True)  # same preprocessing as the OT runs
     return d
 
 
 def examples(d, species=("Rosa canina", "Cupressus sempervirens", "Anchusa azurea", "Inula viscosa"), per=3):
+    """Save examples.png: one row per species, `per` random photos from each of the three sources."""
     rng = np.random.default_rng(0)
     archive = zipfile.ZipFile(ZIP)
     fig, axes = plt.subplots(len(species), 3 * per, figsize=(3 * per * 1.6, len(species) * 1.75))
@@ -42,11 +44,12 @@ def examples(d, species=("Rosa canina", "Cupressus sempervirens", "Anchusa azure
         for c, dom in enumerate(("inaturalist", "plantnet", "lebanon")):
             files = d["path"][(d["domain"] == dom) & (d["species"] == sp)]
             for k, f in enumerate(rng.choice(files, per, replace=False)):
+                # Lebanon photos are read from the zip, web photos from disk.
                 raw = archive.read(f) if dom == "lebanon" else (WEB / f).read_bytes()
                 ax = axes[r, c * per + k]
                 ax.imshow(Image.open(io.BytesIO(raw)).convert("RGB").resize((192, 192)))
                 ax.set_xticks([]), ax.set_yticks([])
-                if r == 0 and k == 1:
+                if r == 0 and k == 1:  # source name above the middle photo of its block
                     ax.set_title(dom, color=DOMAIN_COLORS[dom], fontsize=12)
         axes[r, 0].set_ylabel(sp, fontsize=8)
     fig.suptitle("Same species, three sources", fontsize=13)
@@ -56,6 +59,7 @@ def examples(d, species=("Rosa canina", "Cupressus sempervirens", "Anchusa azure
 
 
 def scatter_by_domain(ax, Z, dom, title):
+    """Scatter the 2-D points Z on ax, one color per domain (legend shows the point counts)."""
     for name, color in DOMAIN_COLORS.items():
         m = dom == name
         ax.scatter(*Z[m].T, s=3, alpha=0.35, c=color, label=f"{name} ({m.sum()})")
@@ -64,6 +68,7 @@ def scatter_by_domain(ax, Z, dom, title):
 
 
 def scatter_by_species(ax, Z, sp, title):
+    """Scatter the 2-D points Z on ax, one color per species (legend to the right)."""
     names = np.unique(sp)
     cmap = plt.get_cmap("tab20")
     for k, name in enumerate(names):
@@ -74,12 +79,14 @@ def scatter_by_species(ax, Z, sp, title):
 
 
 def main():
+    """Make the PCA, t-SNE and domain-gap figures (and examples.png for resnet50) in flora/figures/."""
     FIG.mkdir(exist_ok=True)
     d = load()
     X, dom, sp = d["X"], d["domain"], d["species"]
-    if MODEL == "resnet50":
+    if MODEL == "resnet50":  # the photos are the same for both feature sets, so draw them once
         examples(d)
 
+    # PCA to 50 dimensions; the first two are plotted, all 50 feed t-SNE below.
     pca = PCA(n_components=50, random_state=0).fit(X)
     Z = pca.transform(X)
     fig, axes = plt.subplots(1, 2, figsize=(15, 6), layout="constrained")
@@ -98,6 +105,8 @@ def main():
     fig.savefig(FIG / f"tsne{SUFFIX}.png", dpi=110)
     plt.close(fig)
 
+    # Domain gap: for each species, distance from its web mean to its own Lebanon mean,
+    # and to the nearest Lebanon mean of any other species.
     names = np.unique(sp)
     web = np.isin(dom, ["inaturalist", "plantnet"])
     leb = dom == "lebanon"
@@ -106,7 +115,7 @@ def main():
         mw, ml = X[web & (sp == name)].mean(0), X[leb & (sp == name)].mean(0)
         others = [X[leb & (sp == o)].mean(0) for o in names if o != name]
         rows.append((name, np.linalg.norm(mw - ml), min(np.linalg.norm(mw - o) for o in others)))
-    rows.sort(key=lambda r: r[1])
+    rows.sort(key=lambda r: r[1])  # smallest same-species gap first
     fig, ax = plt.subplots(figsize=(9, 6), layout="constrained")
     y = np.arange(len(rows))
     ax.barh(y - 0.2, [r[1] for r in rows], height=0.4, color="#dc2626", label="web mean → Lebanon mean, SAME species")

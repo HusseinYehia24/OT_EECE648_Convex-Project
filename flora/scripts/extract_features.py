@@ -25,32 +25,37 @@ import torch
 from PIL import Image
 from torchvision import models
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]  # the flora/ folder (this script is in flora/scripts/)
 ROOT = HERE.parents[1]
 ZIP = ROOT / "wetransfer_data_dany_2026-11-20_1347.zip"
 WEB = ROOT / "flora_data" / "web"
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "resnet50"  # "resnet50" or "dinov2_s"
-OUT = ROOT / "flora_data" / "features" / f"{MODEL}.npz"
-BATCH = 64
+OUT = ROOT / "flora_data" / "features" / f"{MODEL}.npz"  # dinov2_s.npz holds 384-d vectors
+BATCH = 64  # images per forward pass
 
 
 def image_list(species):
+    """Every image to embed, as (domain, split, species, file, loader); loader() returns the raw bytes."""
     items, seen = [], set()  # (domain, split, species, file, loader)
+    # Web images: domain is the source ("inaturalist" or "plantnet"), split is "all".
     for row in csv.DictReader(open(WEB / "metadata.csv", encoding="utf-8")):
         if row["species"] in species and row["file"] not in seen:  # a photo can appear twice
             seen.add(row["file"])
             path = WEB / row["file"]
+            # p=path binds the current path; a plain closure would see only the last one.
             items.append((row["source"], "all", row["species"], row["file"], lambda p=path: p.read_bytes()))
+    # Lebanon images: zip entries look like "<train or test folder>/<species>/<file>".
     archive = zipfile.ZipFile(ZIP)
     for name in archive.namelist():
         parts = name.split("/")
-        if len(parts) == 3 and parts[2] and parts[1] in species:
+        if len(parts) == 3 and parts[2] and parts[1] in species:  # parts[2] empty for a folder entry
             split = "train" if parts[0].startswith("train") else "test"
             items.append(("lebanon", split, parts[1], name, lambda n=name: archive.read(n)))
     return items
 
 
 def load_model(name):
+    """Return the pretrained network in eval mode (no classification head) and its preprocessing."""
     if name == "resnet50":  # ImageNet CNN, 2048-d pooled features (DeCAF-like)
         weights = models.ResNet50_Weights.IMAGENET1K_V2
         net = models.resnet50(weights=weights)
@@ -69,14 +74,15 @@ def load_model(name):
 
 
 def main():
-    species = {row["folder"] for row in csv.DictReader(open(HERE / "species_selected.csv", encoding="utf-8"))}
+    """Embed every image of the selected species in batches and save the vectors with their metadata."""
+    species = {row["folder"] for row in csv.DictReader(open(HERE / "data" / "species_selected.csv", encoding="utf-8"))}
     items = image_list(species)
     print(len(items), "images", flush=True)
 
     net, preprocess = load_model(MODEL)
     torch.set_num_threads(16)
 
-    feats, keep = [], []
+    feats, keep = [], []  # keep[i] is the (domain, split, species, file) of row i of X
     start = time.perf_counter()
     for i in range(0, len(items), BATCH):
         batch, ok = [], []
@@ -88,12 +94,14 @@ def main():
             batch.append(preprocess(img))
             ok.append(item[:4])
         with torch.inference_mode():
+            # One vector per image: (batch, 2048) for ResNet-50, (batch, 384) for DINOv2-S.
             feats.append(net(torch.stack(batch)).numpy().astype(np.float32))
         keep += ok
-        if (i // BATCH) % 20 == 0:
+        if (i // BATCH) % 20 == 0:  # progress every 20 batches
             done = i + len(batch)
             print(f"{done}/{len(items)}  {done / (time.perf_counter() - start):.1f} img/s", flush=True)
 
+    # Vectors are saved as they come out of the network; the OT code L2-normalizes them later.
     X = np.concatenate(feats)
     domain, split, sp, files = map(np.array, zip(*keep))
     OUT.parent.mkdir(parents=True, exist_ok=True)

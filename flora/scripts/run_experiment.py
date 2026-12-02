@@ -1,6 +1,6 @@
 """Run the flora benchmark: 10 realizations x (baselines + OT methods over a lambda/eta grid).
 
-Usage: python flora/run_experiment.py FEATURES LABELED [n_jobs]
+Usage: python flora/scripts/run_experiment.py FEATURES LABELED [n_jobs]
   FEATURES  resnet50 or dinov2_s   (vectors in ../flora_data/features/FEATURES.npz)
   LABELED   0  -> unsupervised setting (as in the paper's Table 3/4)
             k  -> semi-supervised setting with k labeled Lebanon images per species
@@ -31,31 +31,38 @@ os.environ.setdefault("OMP_NUM_THREADS", "2")  # several workers share the CPU
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
 os.environ.setdefault("MKL_NUM_THREADS", "2")
 
+# The thread limits above must be set before numpy is imported, hence the late imports.
 import numpy as np  # noqa: E402
 from joblib import Parallel, delayed  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from flora_ot import coral, fit_1nn, fit_svm, l2_normalize, sample_run, transport  # noqa: E402
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]  # the flora/ folder (this script is in flora/scripts/)
 FEATURE_DIR = HERE.parents[1] / "flora_data" / "features"
-SEEDS = list(range(10))
+SEEDS = list(range(10))  # one seed per realization
 OT_METHODS = ["OT-exact", "OT-IT", "OT-GL", "OT-Laplace"]
+# Columns of the result CSV: one row per seed, method, (lambda, eta) and classifier.
 FIELDS = ["seed", "method", "lam", "eta", "classifier", "val_acc", "test_acc",
           "mass_error", "same_species_mass", "seconds"]
 
 
 def grid(method, semi):
+    """(lambda, eta) pairs to try for one OT method (smaller grid in the semi-supervised setting).
+
+    lambda: entropic weight; eta: class-regularization weight (OT-GL) or Laplacian weight (OT-Laplace).
+    """
     lams = [0.01, 0.03, 0.1] if semi else [0.01, 0.03, 0.1, 0.3, 1.0]
     etas = [0.1, 1.0, 10.0] if semi else [0.01, 0.1, 1.0, 10.0]
-    if method == "OT-exact":
+    if method == "OT-exact":  # no parameter
         return [(None, None)]
-    if method == "OT-IT":
+    if method == "OT-IT":  # entropy only
         return [(lam, None) for lam in lams]
     return list(product(lams, etas))
 
 
 def configs(labeled):
+    """Yield every (method, lambda, eta) to run for one seed; labeled = 0 for the unsupervised setting."""
     if labeled == 0:
         for name in ("source only", "CORAL", "target oracle"):
             yield (name, None, None)
@@ -72,6 +79,7 @@ def configs(labeled):
 
 
 def evaluate(run, Xtrain, ytrain, seed):
+    """Train 1-NN and the SVM on (Xtrain, ytrain); return their validation and test accuracy."""
     rows = []
     for name, fit in (("1NN", fit_1nn), ("SVM", lambda X, y: fit_svm(X, y, seed))):
         model = fit(Xtrain, ytrain)
@@ -81,6 +89,8 @@ def evaluate(run, Xtrain, ytrain, seed):
 
 
 def job(features, labeled, seed, todo):
+    """Run the configurations in `todo` for one seed; return one row per configuration and classifier."""
+    # Each worker loads the vectors itself and draws the same split for this seed.
     data = dict(np.load(FEATURE_DIR / f"{features}.npz"))
     data["X"] = l2_normalize(data["X"])
     run = sample_run(data, seed, n_labeled=labeled)
@@ -106,6 +116,7 @@ def job(features, labeled, seed, todo):
         else:
             base = method.split()[0]
             semi = method.endswith("semi")
+            # "+labels" and unsupervised runs pass no target labels; "semi" adds the eq. 21 cost.
             try:
                 G, Xm, _ = transport(base, Xs, ys, Xt_all if labeled else run["Xt"], lam, eta,
                                      yt=yt_semi if semi else None)
@@ -115,9 +126,12 @@ def job(features, labeled, seed, todo):
             if not np.all(np.isfinite(Xm)):  # e.g. underflow in the inner Sinkhorn of GCG
                 print(f"seed {seed} {method} lam={lam} eta={eta} gave a non-finite plan; skipped", flush=True)
                 continue
+            # Largest violation of the marginal constraints G 1 = a and G^T 1 = b (both uniform).
             mass = max(np.abs(G.sum(1) - 1 / G.shape[0]).max(), np.abs(G.sum(0) - 1 / G.shape[1]).max())
+            # Share of the mass sent to unlabeled target points that lands on the same species.
             Gu = G[:, :n_unl]
             purity = (Gu * (ys[:, None] == hidden[None, :n_unl])).sum() / Gu.sum()
+            # Train on the transported web images (with their web labels), plus the labeled Lebanon images.
             Xtr, ytr = (np.vstack([Xm, Xl]), np.r_[ys, yl]) if labeled else (Xm, ys)
         seconds = time.perf_counter() - start
         for r in evaluate(run, Xtr, ytr, seed):
@@ -127,6 +141,7 @@ def job(features, labeled, seed, todo):
 
 
 def main():
+    """Read the arguments, skip rows already in the CSV, run the rest in parallel and append as they finish."""
     features, labeled = sys.argv[1], int(sys.argv[2])
     n_jobs = int(sys.argv[3]) if len(sys.argv) > 3 else 5
     out_path = HERE / "results" / f"runs_{features}_{'unsup' if labeled == 0 else f'semi{labeled}'}.csv"
@@ -140,6 +155,7 @@ def main():
             csv.DictWriter(f, fieldnames=FIELDS).writeheader()
 
     def key(seed, m, lam, eta):
+        """Key of one configuration, written the way it is read back from the CSV (None -> "")."""
         return (seed, m, "" if lam is None else str(lam), "" if eta is None else str(eta))
 
     tasks = []
@@ -149,6 +165,7 @@ def main():
             tasks.append((features, labeled, seed, todo[i:i + 8]))
     print(f"{out_path.name}: {len(tasks)} chunks with {n_jobs} workers", flush=True)
     start = time.perf_counter()
+    # Chunks come back in the order they finish; each is appended to the CSV right away.
     stream = Parallel(n_jobs=n_jobs, return_as="generator_unordered")(delayed(job)(*t) for t in tasks)
     for k, rows in enumerate(stream, 1):
         with open(out_path, "a", newline="", encoding="utf-8") as f:

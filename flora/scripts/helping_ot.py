@@ -26,18 +26,20 @@ from sklearn.linear_model import LogisticRegression
 
 def species_probabilities(Xs, ys, Xt):
     """Class probabilities for the target images from a classifier trained on the source only."""
+    # Returns P with shape (n_target, K); row j holds P_j, which sums to 1.
     return LogisticRegression(C=10, max_iter=3000).fit(Xs, ys).predict_proba(Xt)
 
 
 def source_weights(ys, p):
     """Source marginal a: species c receives total mass p_c, split equally among its images."""
     counts = np.bincount(ys, minlength=len(p))
-    a = p[ys] / counts[ys]
-    return a / a.sum()
+    a = p[ys] / counts[ys]  # a_i = p_{y_i} / (number of source images of species y_i)
+    return a / a.sum()  # sums to 1 already if p does; this removes rounding error
 
 
 def plan_labels(G, ys, n_classes):
     """Label each target image with the species sending it the most mass (OT label propagation)."""
+    # votes[j, c] = total mass that the source images of species c send to target image j; shape (nt, K).
     votes = np.stack([G[ys == c].sum(0) for c in range(n_classes)], axis=1)
     return votes.argmax(1)
 
@@ -52,8 +54,9 @@ def solve(Xs, ys, Xt, P, beta, proportions="estimated", solver="exact", lam=0.03
                               the plan's own labels (add-one smoothed), `iterations` times in total
                  "true"       the real Lebanon proportions (oracle; uses labels, diagnostic only)
     """
+    # true_p holds the Lebanon labels of the target images (not proportions); used only by "true".
     K = P.shape[1]
-    C = ot.dist(Xs, Xt)
+    C = ot.dist(Xs, Xt)  # squared Euclidean, shape (ns, nt)
     C = C / np.median(C)
     M = C + beta * (1.0 - P[:, ys].T)  # pseudo-label penalty Pi_ij = 1 - P_j(y_i)
     b = ot.unif(len(Xt))
@@ -67,6 +70,7 @@ def solve(Xs, ys, Xt, P, beta, proportions="estimated", solver="exact", lam=0.03
     for _ in range(rounds):
         a = source_weights(ys, p)
         if solver == "exact":
+            # Linear program over the polytope B(a, b), solved by network simplex.
             G = ot.emd(a, b, M, numItermax=2_000_000)
         else:
             # Divide the full cost (distance + penalty) by its median so that lambda means the same
@@ -75,6 +79,7 @@ def solve(Xs, ys, Xt, P, beta, proportions="estimated", solver="exact", lam=0.03
             G = ot.sinkhorn(a, b, M / np.median(M), lam, numItermax=3000, stopThr=1e-8)
         labels = plan_labels(G, ys, K)
         p = (np.bincount(labels, minlength=K) + 1.0) / (len(labels) + K)  # used by the next round
+    # Species proportions of the last solve, read back from the source marginal a.
     p_used = a.copy()
     p_used = np.array([p_used[ys == c].sum() for c in range(K)])
     return G, labels, p_used

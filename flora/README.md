@@ -27,25 +27,36 @@ Use the project's `.venv` (Python 3.13, CPU PyTorch, POT, scikit-learn, timm). F
 
 | Step | Command | Time (CPU) |
 | --- | --- | --- |
-| 1. Count web photos per species | `python flora/species_counts.py` | ~10 min |
-| 2. Download 100 + 100 web photos per species | `python flora/download_web.py 100` | 20–30 min, ~0.5 GB |
-| 3. Feature vectors | `python flora/extract_features.py resnet50` and `... dinov2_s` | ~8 min each |
-| 4. Figures | `python flora/visualize.py resnet50` and `... dinov2_s` | ~3 min each |
-| 5. Benchmarks, Sections 4–9 | `python flora/run_experiment.py resnet50 0`, `resnet50 3`, `dinov2_s 0`, `dinov2_s 3` | 10–25 min each |
-| 6. Fill the same-species mass of the first benchmark | `python flora/backfill_purity.py` | ~10 min |
-| 7. Section 11 benchmark | `python flora/run_section11.py` | ~25 min |
-| 8. Optional diagnostic of Section 5 | `python flora/diagnose.py` | ~5 min |
+| 1. Count web photos per species | `python flora/scripts/species_counts.py` | ~10 min |
+| 2. Download 100 + 100 web photos per species | `python flora/scripts/download_web.py 100` | 20–30 min, ~0.5 GB |
+| 3. Feature vectors | `python flora/scripts/extract_features.py resnet50` and `... dinov2_s` | ~8 min each |
+| 4. Figures | `python flora/scripts/visualize.py resnet50` and `... dinov2_s` | ~3 min each |
+| 5. Benchmarks, Sections 4–9 | `python flora/scripts/run_experiment.py resnet50 0`, `resnet50 3`, `dinov2_s 0`, `dinov2_s 3` | 10–25 min each |
+| 6. Fill the same-species mass of the first benchmark | `python flora/scripts/backfill_purity.py` | ~10 min |
+| 7. Section 11 benchmark | `python flora/scripts/run_section11.py` | ~25 min |
+| 8. Optional diagnostic of Section 5 | `python flora/scripts/diagnose.py` | ~5 min |
 
-`flora/species_selected.csv` fixes the 20 species, so step 1 is only needed to choose them again. Benchmarks
+`flora/data/species_selected.csv` fixes the 20 species, so step 1 is only needed to choose them again. Benchmarks
 append to their CSV files in `results/` and can be stopped and resumed.
 
 ## Files
 
-| File | Content |
+```
+flora/
+├── Flora_OT.ipynb     the notebook: start here
+├── README.md
+├── scripts/           all Python code
+├── data/              species_counts.csv (photo counts), species_selected.csv (the 20 species)
+├── results/           saved benchmark results (CSV)
+├── figures/           saved figures (PNG)
+└── logs/              console logs of the runs (local only, not in git)
+```
+
+| Script (`scripts/`) | Content |
 | --- | --- |
 | `flora_ot.py` | sampling protocol, classifiers, the four OT methods (paper eq. 8, 9, 17, 20), semi-supervised cost (eq. 21), CORAL |
 | `helping_ot.py` | Section 11: pseudo-label penalty and estimated species proportions in the transport problem |
+| `species_counts.py`, `download_web.py`, `extract_features.py` | data: choose the species, download web photos, compute feature vectors |
 | `run_experiment.py`, `run_section11.py` | the 10-run benchmarks |
-| `summarize.py` | summary tables with settings chosen on validation |
-| `results/` | one row per run, method, setting and classifier |
-| `figures/` | example photos, PCA, t-SNE, domain gap per species |
+| `backfill_purity.py`, `diagnose.py` | extra checks: same-species mass of the first benchmark, Section 5 diagnostic |
+| `summarize.py`, `visualize.py` | summary tables (settings chosen on validation) and figures |

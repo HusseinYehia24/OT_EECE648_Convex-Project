@@ -1,0 +1,21 @@
+# Python 3.13. Versions used for the saved results.
+# Install: pip install -r requirements.txt
+
+# Two Moons notebooks
+cvxpy==1.9.4
+clarabel==0.11.1
+POT==0.9.7.post1
+numpy==2.5.4
+scipy==1.18.1
+scikit-learn==1.9.1
+pandas==3.1.2
+matplotlib==3.11.2
+joblib==1.6.0
+threadpoolctl==3.8.0
+ipykernel==7.4.0
+
+# Flora case study: feature extraction (CPU builds of PyTorch were used)
+torch==2.15.0
+torchvision==0.29.2
+timm==1.0.31
+pillow==13.0.0

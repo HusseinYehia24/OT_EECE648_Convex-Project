@@ -9,8 +9,9 @@ from pathlib import Path
 
 import pandas as pd
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]  # the flora/ folder (this script is in flora/scripts/)
 RESULTS = HERE / "results"
+# Row order of the summary table (baselines, then each OT method with its variants, then the oracle).
 ORDER = ["source only", "CORAL", "labels only", "source + labels",
          "OT-exact", "OT-exact +labels", "OT-exact semi",
          "OT-IT", "OT-IT +labels", "OT-IT semi",
@@ -19,17 +20,21 @@ ORDER = ["source only", "CORAL", "labels only", "source + labels",
 
 
 def select(runs):
+    """Keep, for each seed, method and classifier, the row with the best validation accuracy."""
     runs = runs.copy()
-    runs[["lam", "eta"]] = runs[["lam", "eta"]].fillna(-1)
+    runs[["lam", "eta"]] = runs[["lam", "eta"]].fillna(-1)  # -1 marks "no lambda / eta for this method"
     return runs.sort_values("val_acc", ascending=False).drop_duplicates(["seed", "method", "classifier"])
 
 
 def summarize(path):
+    """Summary table (rows: method x classifier) for one result file."""
     best = select(pd.read_csv(path))
-    if "same_species_mass" not in best:
+    if "same_species_mass" not in best:  # files written before this column existed
         best["same_species_mass"] = float("nan")
+    # Text label of the chosen setting, e.g. "λ=0.03, η=1"; empty for methods without parameters.
     best["setting"] = best.apply(lambda r: "" if r.lam < 0 else
                                  (f"λ={r.lam:g}" + ("" if r.eta < 0 else f", η={r.eta:g}")), axis=1)
+    # Over the seeds: mean and SD of test accuracy, worst marginal error, most frequent setting.
     table = best.groupby(["method", "classifier"]).agg(
         test_mean=("test_acc", "mean"), test_std=("test_acc", "std"), runs=("seed", "nunique"),
         same_species=("same_species_mass", "mean"), mass_error=("mass_error", "max"),
@@ -39,8 +44,12 @@ def summarize(path):
 
 
 def main():
+    """Summarize every results/runs_*.csv, write summary_all.csv and print the table (accuracies in %)."""
     parts = []
     for path in sorted(RESULTS.glob("runs_*.csv")):
+        if path.stem == "runs_section11":  # Section 11 has its own format and its own tables (run_section11.py)
+            continue
+        # File name runs_<features>_<setting>, e.g. runs_dinov2_s_semi3 -> ("dinov2_s", "semi3").
         features, setting = path.stem.split("_", 1)[1].rsplit("_", 1)
         t = summarize(path)
         t.insert(0, "setting_name", setting)
