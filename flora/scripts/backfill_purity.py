@@ -18,7 +18,7 @@ from flora_ot import l2_normalize, sample_run, transport  # noqa: E402
 
 HERE = Path(__file__).resolve().parents[1]  # the flora/ folder (this script is in flora/scripts/)
 PATH = HERE / "results" / "runs_resnet50_unsup.csv"
-FEATURES = HERE.parents[1] / "flora_data" / "features" / "resnet50.npz"
+FEATURES = HERE / "data" / "features" / "resnet50.npz"
 
 
 def job(seed, configs):

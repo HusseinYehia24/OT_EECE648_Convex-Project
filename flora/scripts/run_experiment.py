@@ -1,7 +1,7 @@
 """Run the flora benchmark: 10 realizations x (baselines + OT methods over a lambda/eta grid).
 
 Usage: python flora/scripts/run_experiment.py FEATURES LABELED [n_jobs]
-  FEATURES  resnet50 or dinov2_s   (vectors in ../flora_data/features/FEATURES.npz)
+  FEATURES  resnet50 or dinov2_s   (vectors in flora/data/features/FEATURES.npz)
   LABELED   0  -> unsupervised setting (as in the paper's Table 3/4)
             k  -> semi-supervised setting with k labeled Lebanon images per species
                   (as in the paper's Table 5, which uses k = 3)
@@ -39,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from flora_ot import coral, fit_1nn, fit_svm, l2_normalize, sample_run, transport  # noqa: E402
 
 HERE = Path(__file__).resolve().parents[1]  # the flora/ folder (this script is in flora/scripts/)
-FEATURE_DIR = HERE.parents[1] / "flora_data" / "features"
+FEATURE_DIR = HERE / "data" / "features"
 SEEDS = list(range(10))  # one seed per realization
 OT_METHODS = ["OT-exact", "OT-IT", "OT-GL", "OT-Laplace"]
 # Columns of the result CSV: one row per seed, method, (lambda, eta) and classifier.
