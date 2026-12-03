@@ -8,18 +8,23 @@ Sinkhorn, generalized conditional gradient).
 **Read `Flora_OT.ipynb`.** It loads the saved results in `results/` and the figures in `figures/`, so it opens and
 shows everything without re-running anything.
 
-## Data (not in the repository)
+## Data
 
-The images and feature vectors are large and live next to the repository:
+Everything the scripts need is in `data/`:
 
 ```
-Convex project github/
-├── OT_EECE648_Convex-Project/        this repository
-├── wetransfer_data_dany_2026-11-20_1347.zip   the professor's Lebanon photos (read directly, not unzipped)
-└── flora_data/
-    ├── web/                          downloaded web photos + metadata.csv (license, author, URL)
-    └── features/                     resnet50.npz, dinov2_s.npz (one vector per image)
+flora/data/
+├── species_selected.csv   the 20 species of the study
+├── species_counts.csv     photo counts used to choose them (species_counts.py)
+├── features/              resnet50.npz, dinov2_s.npz: one vector per image, with domain, split, species, path
+├── web/                   the web photos (iNaturalist, Pl@ntNet) + metadata.csv (license, author, URL)
+└── lebanon/               the professor's Lebanon field photos, for the 20 species only
+                           (train_cropped_resized384/, test_cropped_resized384/; files.txt keeps their original order)
 ```
+
+The Lebanon photos are the professor's dataset (Dr. Dany Abou Jaoude), copied from his full archive
+`wetransfer_data_dany_2026-11-20_1347.zip` (104 species). Only step 1 below needs that archive, placed next to
+the repository.
 
 ## Re-running from scratch
 
@@ -27,7 +32,7 @@ Use the project's `.venv` (Python 3.13, CPU PyTorch, POT, scikit-learn, timm). F
 
 | Step | Command | Time (CPU) |
 | --- | --- | --- |
-| 1. Count web photos per species | `python flora/scripts/species_counts.py` | ~10 min |
+| 1. Count web photos per species (needs the full archive) | `python flora/scripts/species_counts.py` | ~10 min |
 | 2. Download 100 + 100 web photos per species | `python flora/scripts/download_web.py 100` | 20–30 min, ~0.5 GB |
 | 3. Feature vectors | `python flora/scripts/extract_features.py resnet50` and `... dinov2_s` | ~8 min each |
 | 4. Figures | `python flora/scripts/visualize.py resnet50` and `... dinov2_s` | ~3 min each |
@@ -46,7 +51,7 @@ flora/
 ├── Flora_OT.ipynb     the notebook: start here
 ├── README.md
 ├── scripts/           all Python code
-├── data/              species_counts.csv (photo counts), species_selected.csv (the 20 species)
+├── data/              species lists, feature vectors, web and Lebanon photos (see Data above)
 ├── results/           saved benchmark results (CSV)
 ├── figures/           saved figures (PNG)
 └── logs/              console logs of the runs (local only, not in git)

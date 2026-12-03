@@ -7,7 +7,6 @@
 """
 import io
 import sys
-import zipfile
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -17,13 +16,12 @@ from sklearn.decomposition import PCA
 from sklearn.manifold import TSNE
 
 HERE = Path(__file__).resolve().parents[1]  # the flora/ folder (this script is in flora/scripts/)
-ROOT = HERE.parents[1]
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "resnet50"  # or "dinov2_s"
-FEATURES = ROOT / "flora_data" / "features" / f"{MODEL}.npz"
+FEATURES = HERE / "data" / "features" / f"{MODEL}.npz"
 SUFFIX = "" if MODEL == "resnet50" else f"_{MODEL}"  # e.g. pca_dinov2_s.png for DINOv2
 LABEL = {"resnet50": "ResNet-50 (2048-d)", "dinov2_s": "DINOv2-S (384-d)"}[MODEL]
-WEB = ROOT / "flora_data" / "web"
-ZIP = ROOT / "wetransfer_data_dany_2026-11-20_1347.zip"
+WEB = HERE / "data" / "web"
+LEBANON = HERE / "data" / "lebanon"  # the 20 species from the professor's dataset
 FIG = HERE / "figures"
 DOMAIN_COLORS = {"inaturalist": "#2563eb", "plantnet": "#16a34a", "lebanon": "#dc2626"}
 
@@ -38,14 +36,13 @@ def load():
 def examples(d, species=("Rosa canina", "Cupressus sempervirens", "Anchusa azurea", "Inula viscosa"), per=3):
     """Save examples.png: one row per species, `per` random photos from each of the three sources."""
     rng = np.random.default_rng(0)
-    archive = zipfile.ZipFile(ZIP)
     fig, axes = plt.subplots(len(species), 3 * per, figsize=(3 * per * 1.6, len(species) * 1.75))
     for r, sp in enumerate(species):
         for c, dom in enumerate(("inaturalist", "plantnet", "lebanon")):
             files = d["path"][(d["domain"] == dom) & (d["species"] == sp)]
             for k, f in enumerate(rng.choice(files, per, replace=False)):
-                # Lebanon photos are read from the zip, web photos from disk.
-                raw = archive.read(f) if dom == "lebanon" else (WEB / f).read_bytes()
+                # path is relative to the Lebanon or the web folder.
+                raw = ((LEBANON if dom == "lebanon" else WEB) / f).read_bytes()
                 ax = axes[r, c * per + k]
                 ax.imshow(Image.open(io.BytesIO(raw)).convert("RGB").resize((192, 192)))
                 ax.set_xticks([]), ax.set_yticks([])

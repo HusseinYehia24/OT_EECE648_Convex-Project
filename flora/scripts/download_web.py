@@ -6,7 +6,7 @@ Sources
   * Pl@ntNet: GBIF occurrences from the "Pl@ntNet observations" dataset, outside Lebanon,
     first image of each occurrence, "m" size.
 Images are resized so the longer side is 384 px (the Lebanon images are 384 x 384) and saved
-as JPEG under ../flora_data/web/<source>/<species>/. A metadata CSV keeps URL, license and
+as JPEG under flora/data/web/<source>/<species>/. A metadata CSV keeps URL, license and
 attribution for every image. Already-downloaded images are skipped, so the script can resume.
 
 Usage: python flora/scripts/download_web.py [per_species]   (default 100 per species per source)
@@ -24,7 +24,7 @@ from pathlib import Path
 from PIL import Image
 
 HERE = Path(__file__).resolve().parents[1]  # the flora/ folder (this script is in flora/scripts/)
-DATA = HERE.parents[1] / "flora_data" / "web"
+DATA = HERE / "data" / "web"
 SELECTED = HERE / "data" / "species_selected.csv"  # the 20 species, with their iNaturalist and GBIF ids
 PLANTNET_DATASET = "7a3679ef-5582-4aaa-81f0-8c2545cafc81"  # GBIF "Pl@ntNet observations"
 HEADERS = {"User-Agent": "EECE648-course-project/1.0"}

@@ -7,17 +7,16 @@ Models (not fine-tuned), chosen by the first argument:
     run at 224 x 224; 384-d class-token output.
 
 Inputs
-  * web images in ../flora_data/web/<source>/<species>/ (from download_web.py)
-  * Lebanon images read directly from the professor's zip (train and test splits),
-    for the selected species only
-Output: ../flora_data/features/resnet50.npz with
+  * web images in flora/data/web/<source>/<species>/ (from download_web.py)
+  * Lebanon images in flora/data/lebanon/<train or test folder>/<species>/, the selected species
+    copied from the professor's dataset (train and test splits)
+Output: flora/data/features/resnet50.npz with
   X (n x 2048, float32), domain, split, species, path
 """
 import csv
 import io
 import sys
 import time
-import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -26,11 +25,10 @@ from PIL import Image
 from torchvision import models
 
 HERE = Path(__file__).resolve().parents[1]  # the flora/ folder (this script is in flora/scripts/)
-ROOT = HERE.parents[1]
-ZIP = ROOT / "wetransfer_data_dany_2026-11-20_1347.zip"
-WEB = ROOT / "flora_data" / "web"
+WEB = HERE / "data" / "web"
+LEBANON = HERE / "data" / "lebanon"  # the 20 species from the professor's dataset
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "resnet50"  # "resnet50" or "dinov2_s"
-OUT = ROOT / "flora_data" / "features" / f"{MODEL}.npz"  # dinov2_s.npz holds 384-d vectors
+OUT = HERE / "data" / "features" / f"{MODEL}.npz"  # dinov2_s.npz holds 384-d vectors
 BATCH = 64  # images per forward pass
 
 
@@ -44,13 +42,15 @@ def image_list(species):
             path = WEB / row["file"]
             # p=path binds the current path; a plain closure would see only the last one.
             items.append((row["source"], "all", row["species"], row["file"], lambda p=path: p.read_bytes()))
-    # Lebanon images: zip entries look like "<train or test folder>/<species>/<file>".
-    archive = zipfile.ZipFile(ZIP)
-    for name in archive.namelist():
+    # Lebanon images: paths look like "<train or test folder>/<species>/<file>" under LEBANON.
+    # files.txt lists them in the order of the professor's original zip, so the rows of X
+    # (and the photos each seed draws) are the same as in the saved feature files.
+    for name in (LEBANON / "files.txt").read_text(encoding="utf-8").splitlines():
+        path = LEBANON / name
         parts = name.split("/")
-        if len(parts) == 3 and parts[2] and parts[1] in species:  # parts[2] empty for a folder entry
+        if parts[1] in species:
             split = "train" if parts[0].startswith("train") else "test"
-            items.append(("lebanon", split, parts[1], name, lambda n=name: archive.read(n)))
+            items.append(("lebanon", split, parts[1], name, lambda p=path: p.read_bytes()))
     return items
 
 

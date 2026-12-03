@@ -38,4 +38,4 @@ Each takes an hour or more on a laptop. New results go to `results_cvxpy/cvxpy_o
 | Folder | Content |
 | --- | --- |
 | `results_cvxpy/` | Saved CVXPY results: one CSV per method for Table 1, the η pilot, and `angle_tuning/` for Section 5. |
-| `flora/` | Scripts, saved results and figures of the Flora case study. The photos and feature vectors are not in the repository (see `flora/README.md`). |
+| `flora/` | Scripts, saved results and figures of the Flora case study. The photos and feature vectors are in `flora/data/` (see `flora/README.md`). |

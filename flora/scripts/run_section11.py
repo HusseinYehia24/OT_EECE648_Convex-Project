@@ -35,7 +35,7 @@ from flora_ot import fit_1nn, fit_svm, l2_normalize, sample_run  # noqa: E402
 from helping_ot import solve, species_probabilities  # noqa: E402
 
 HERE = Path(__file__).resolve().parents[1]  # the flora/ folder (this script is in flora/scripts/)
-FEATURES = HERE.parents[1] / "flora_data" / "features" / "dinov2_s.npz"
+FEATURES = HERE / "data" / "features" / "dinov2_s.npz"
 OUT = HERE / "results" / "runs_section11.csv"
 SEEDS = list(range(10))
 PER_CLASS = 100  # web images per species in the source

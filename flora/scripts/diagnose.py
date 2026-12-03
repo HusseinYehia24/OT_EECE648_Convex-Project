@@ -19,7 +19,7 @@ import pandas as pd  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from flora_ot import fit_svm, l2_normalize, sample_run, transport  # noqa: E402
 
-FEATURES = Path(__file__).resolve().parents[3] / "flora_data" / "features" / "resnet50.npz"
+FEATURES = Path(__file__).resolve().parents[1] / "data" / "features" / "resnet50.npz"
 # (method, lambda, eta) settings to test; None where the method has no such parameter.
 SETTINGS = [("source only", None, None), ("OT-exact", None, None), ("OT-IT", 0.03, None),
             ("OT-IT", 0.1, None), ("OT-GL", 0.03, 1.0), ("OT-GL", 0.1, 10.0)]
